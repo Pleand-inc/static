@@ -9,6 +9,10 @@ on:
         description: Print raw API bodies and compare whole-year vs month-by-month queries
         type: boolean
         default: false
+      commit:
+        description: Commit meta.json even when no data file changed and the last commit is recent
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -22,6 +26,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -38,9 +43,12 @@ jobs:
           HOLIDAYS_DEBUG: ${{ inputs.debug && '1' || '0' }}
         run: node scripts/holidays-kr.mjs
 
-      - name: Commit and push
+      - name: Commit and merge through a pull request
         id: commit
         if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_ASKED_FOR: ${{ inputs.commit && '1' || '0' }}
         run: |
           set -euo pipefail
           data_changed="$(git status --porcelain -- holidays/kr ':(exclude)holidays/kr/meta.json')"
@@ -51,6 +59,9 @@ jobs:
           elif [ "$age_days" -ge 25 ]; then
             git add holidays/kr/meta.json
             message="chore(holidays-kr): keepalive (last commit ${age_days} days ago)"
+          elif [ "$COMMIT_ASKED_FOR" = "1" ]; then
+            git add holidays/kr/meta.json
+            message="chore(holidays-kr): keepalive (asked for by a manual run)"
           else
             echo "No data change and last commit is ${age_days} day(s) old - nothing to commit."
             exit 0
@@ -58,9 +69,19 @@ jobs:
           files="$(git diff --cached --name-only)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          branch="holidays-kr/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch --create "$branch"
           git commit -m "$message"
-          git push
-          echo "Committed: $message"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "$message" \
+            --body "Opened and merged by the workflow holidays-kr, run ${GITHUB_RUN_ID}."
+          for _ in 1 2 3 4 5 6; do
+            mergeable="$(gh pr view "$branch" --json mergeable --jq .mergeable)"
+            [ "$mergeable" = "UNKNOWN" ] || break
+            sleep 5
+          done
+          gh pr merge "$branch" --merge
+          echo "Merged: $message"
           echo "$files"
           {
             echo 'files<<__FILES__'
