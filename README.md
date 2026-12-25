@@ -58,7 +58,7 @@ announced — e.g. 택배 없는 날 for 2027 has not been announced yet and is 
    old, it commits `meta.json` so GitHub does not disable the schedule (60 days of inactivity).
    Manual dispatch with `commit` commits `meta.json` whatever the age of the last commit.
 3. Pushes the commit to a branch `holidays-kr/run-<run id>-<attempt>`, opens a pull request into
-   `main` and merges it with a merge commit.
+   `main`, merges it with a merge commit and deletes the branch.
 4. After the merge, purges each changed file from jsDelivr
    (`https://purge.jsdelivr.net/gh/Pleand-inc/static@main/<path>`).
 

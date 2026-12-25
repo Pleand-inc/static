@@ -81,6 +81,7 @@ jobs:
             sleep 5
           done
           gh pr merge "$branch" --merge
+          git push origin --delete "$branch"
           echo "Merged: $message"
           echo "$files"
           {
