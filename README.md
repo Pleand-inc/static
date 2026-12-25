@@ -56,7 +56,10 @@ announced — e.g. 택배 없는 날 for 2027 has not been announced yet and is 
    API bodies and cross-checks the whole-year result against month-by-month requests.
 2. Commits only when a data file changed. If nothing changed but the last commit is 25+ days
    old, it commits `meta.json` so GitHub does not disable the schedule (60 days of inactivity).
-3. After a push, purges each changed file from jsDelivr
+   Manual dispatch with `commit` commits `meta.json` whatever the age of the last commit.
+3. Pushes the commit to a branch `holidays-kr/run-<run id>-<attempt>`, opens a pull request into
+   `main` and merges it with a merge commit.
+4. After the merge, purges each changed file from jsDelivr
    (`https://purge.jsdelivr.net/gh/Pleand-inc/static@main/<path>`).
 
 The job needs one API key, kept as a repository secret — see [SECURITY.md](SECURITY.md).

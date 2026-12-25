@@ -23,9 +23,11 @@ committed here — not in files, workflow logs, artifacts or commit messages.
   (`pull_request_creation_policy: collaborators_only`); there are no outside collaborators, deploy
   keys or webhooks. Issues, wiki, projects and discussions are off.
 - Workflow runs from fork pull requests always need approval, and the default workflow token is
-  read-only (the holidays job alone gets `contents: write`).
+  read-only (the holidays job alone gets `contents: write` and `pull-requests: write`, and
+  workflows may open pull requests).
 - Only GitHub-owned actions are allowed, and every `uses:` is pinned to a full commit SHA.
-- `main` cannot be deleted or force-pushed (ruleset `protect-main`).
+- `main` cannot be deleted or force-pushed (ruleset `protect-long-lived-branches` of the
+  organization).
 - Secret scanning and push protection are on.
 
 ## Reporting
